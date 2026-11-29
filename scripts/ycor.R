@@ -3,15 +3,17 @@ library(ggcorrplot)
 # for fviz_eig
 library(factoextra)
 args = commandArgs(trailingOnly=TRUE)
-if (length(args)==0) {
-  stop("At least one argument must be supplied (input file).n", call.=FALSE)
+if (length(args)!=1) {
+  stop("one argument must be supplied (input csv file)\n", call.=FALSE)
 } else {
   # R has start array index 1
   data <- read.csv(file = args[1])
   # temporary remove instruction names
   data <- data[,-2]
-  # and dual bcs it has zero deviation
-  data <- data[1:(length(data)-1)]
+  if ( 0 == sd(data$dual) ) {
+    # and dual bcs it has zero deviation
+    data <- data[1:(length(data)-1)]
+  }
   # scale
   data$stall <- scale(data$stall)
   data$min_wait <- scale(data$min_wait)
