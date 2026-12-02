@@ -17,14 +17,15 @@ if (length(args)!=1) {
   # make array of columns
   dt <- as.data.table(df)
   cols <- names(df)[which(names(df) == "yield"):which(names(df) == "min_wait")]
-  # filter out too short
-  valid_names <- df %>% distinct(name, across(c("stall"))) %>% count(name, name = "n_distinct") %>% filter(n_distinct >= 3) %>% pull(name)
+  # filter out too short, min len in KC
+  KC <- 2
+  valid_names <- df %>% distinct(name, across(c("stall"))) %>% count(name, name = "n_distinct") %>% filter(n_distinct > KC) %>% pull(name)
   clustered_by_cat <- dt %>%
    filter(name %in% valid_names) %>%
    group_by(name) %>%
    nest() %>%
    mutate(
-    km = map(data, ~ kmeans(scale(select(.x, c("stall"))), centers = 3, nstart = 25)),
+    km = map(data, ~ kmeans(scale(select(.x, c("stall"))), centers = KC, nstart = 25)),
     data = map2(data, km, ~ mutate(.x, cluster = .y$cluster))
    ) %>%
   unnest(data) %>%
@@ -34,7 +35,7 @@ if (length(args)!=1) {
   group_by(name, cluster) %>%
   summarise(
     n = n(),
-    y_count = sum(yield == 1),         # or sum(y == 1) if numeric 0/1
+    y_count = sum(yield == 1),
     y_rate = mean(yield == 1),
     across(
       c(yield, stall, min_wait),
@@ -44,5 +45,6 @@ if (length(args)!=1) {
     .groups = "drop"
   ) %>%
   arrange(name, desc(y_rate))
-  summary(cluster_summary)
+  filtered <- cluster_summary %>% filter(y_rate > 0) %>% select(name, cluster, n, y_count, y_rate, starts_with("wait_"), starts_with("stall_"))
+  print(filtered, n=Inf)
 }
