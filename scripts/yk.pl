@@ -24,7 +24,8 @@ while( my $str = <> ) {
       my $ar = $g_ins{ $name };
       $ar->[3]++;
       $ar->[4]++;
-      $ar->[2] = $state[5] if ( $ar->[2] < $state[5] );
+# printf("%s %d %d\n", $name, $ar->[2], $state[5]) if ( $name eq 'R2UR' );
+      $ar->[2] = $state[5] if ( $state[5] < $ar->[2] );
     } else {
       $g_ins{ $name } = [ $ln, 0, $state[5], 1, 1 ];
     }
@@ -53,6 +54,9 @@ foreach my $i ( sort { $a cmp $b } keys %g_ins ) {
   }
   if ( $ar->[1] < $ar->[2] ) {
     printf("%s: %d - %d (%d yelds %d items)\n", $i, $ar->[1], $ar->[2], $ar->[3], $ar->[4]);
+    $succ += $ar->[3];
+  } elsif ( $ar->[1] == $ar->[2] ) {
+    printf("= %s: %d - %d (%d yelds %d items)\n", $i, $ar->[1], $ar->[2], $ar->[3], $ar->[4]);
     $succ += $ar->[3];
   } else {
     printf("bad %s: %d - %d\n", $i, $ar->[1], $ar->[2]);
