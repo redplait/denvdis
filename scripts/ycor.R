@@ -12,7 +12,13 @@ if (length(args)!=1) {
   data <- data[,-2]
   if ( 0 == sd(data$dual) ) {
     # and dual bcs it has zero deviation
-    data <- data[1:(length(data)-1)]
+    cat("remove dual\n")
+    data <- data[,-grep('dual', colnames(data))]
+  }
+  # and the same for lat
+  if ( 0 == sd(data$lat) ) {
+    cat("remove lat\n")
+    data <- data[,-grep('lat', colnames(data))]
   }
   # scale
   data$stall <- scale(data$stall)

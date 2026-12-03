@@ -12,7 +12,15 @@ if (length(args)!=1) {
   data$name <- factor(data$name, ordered=FALSE, levels=unique(data$name))
   if ( 0 == sd(data$dual) ) {
     # and dual bcs it has zero deviation
-    data <- data[1:(length(data)-1)]
+    cat("remove dual\n")
+    data <- data[,-grep('dual', colnames(data))]
+  }
+  has_lat <- 1
+  # and the same for lat
+  if ( 0 == sd(data$lat) ) {
+    cat("remove lat\n")
+    has_lat <- 0
+    data <- data[,-grep('lat', colnames(data))]
   }
   # stolen from https://www.r-bloggers.com/2022/11/pca-for-categorical-variables-in-r/
   # famd
@@ -28,6 +36,9 @@ if (length(args)!=1) {
   data$stall <- as.factor(data$stall)
   data$wait <- as.factor(data$wait)
   data$min_wait <- as.factor(data$min_wait)
+  if ( has_lat ) {
+    data$lat <- as.factor(data$lat)
+  }
   mca <- MCA(data,graph=FALSE)
   summary(mca)
   p <- fviz_mca_biplot(mca,
