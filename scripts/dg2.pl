@@ -264,7 +264,8 @@ sub open_ycsv {
   # 5 - stall count
   # 6 - min wait
   # 7 - dual
-  printf($g_ycsv "yield,name,wdb,rdb,wait,stall,min_wait,dual\n");
+  # 8 - latency from nv_lat!calc_latency
+  printf($g_ycsv "yield,name,wdb,rdb,wait,stall,min_wait,dual,lat\n");
 }
 
 # process single instruction for -Y
@@ -1814,10 +1815,10 @@ sub process_sched
         add_noY($g_ced->ins_name(), $g_ced->has_pred()) if ( !$yield && $watdb );
         $g_ystat[0]++;
         # dump to csv
-        if ( defined $g_ycsv ) {
+        if ( defined $g_ycsv && !$is_dual ) {
           my $mw = $g_ced->ins_min_wait();
-          printf($g_ycsv "%d,%s,%d,%d,%d,%d,%d,%d\n", $yield, $g_ced->ins_name(), $wrtdb != 7, $readb != 7, wait_popcnt($watdb), 
-           $stall, defined($mw) ? $mw : 0, $is_dual);
+          printf($g_ycsv "%d,%s,%d,%d,%d,%d,%d,%d,%d\n", $yield, $g_ced->ins_name(), $wrtdb != 7, $readb != 7, wait_popcnt($watdb), 
+           $stall, defined($mw) ? $mw : 0, $is_dual, $g_ced->ins_latency());
         }
       }
       # store sched data in block - array at index 4, map at 5
