@@ -10,13 +10,13 @@ if (length(args)!=1) {
   df <- read.csv(file = args[1])
   if ( 0 == sd(df$dual) ) {
     # and dual bcs it has zero deviation
-    df <- df[1:(length(df)-1)]
+    df <- df[,-8]
   }
   # mark instruction names as categorial
   df$name <- factor(df$name, ordered=FALSE, levels=unique(df$name))
   # make array of columns
   dt <- as.data.table(df)
-  cols <- names(df)[which(names(df) == "yield"):which(names(df) == "min_wait")]
+  cols <- names(df)[which(names(df) == "yield"):which(names(df) == "lat")]
   # filter out too short, min len in KC
   KC <- 2
   valid_names <- df %>% distinct(name, across(c("stall"))) %>% count(name, name = "n_distinct") %>% filter(n_distinct > KC) %>% pull(name)
