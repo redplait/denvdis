@@ -4,6 +4,20 @@
 # 2) yields occurs on first instruction of block of the same instructions
 use strict;
 use warnings;
+use Getopt::Std;
+
+# options
+use vars qw/$opt_p/;
+
+sub usage()
+{
+  print STDERR<<EOF;
+Usage: $0 [options] latency.file
+ Options:
+  -p generate pm
+EOF
+  exit(8);
+}
 
 # globals
 # total of yields, prev state
@@ -11,6 +25,10 @@ my($g_ty, @g_prev);
 # hash, keys is instruction name, value is array where
 # 0 - line number, 1 - max stall for yield NO, 2 - min stall for yield Y, 3 - yield count, 4 - total count of this instruction
 my %g_ins;
+
+my $state = getopts("pr");
+usage() if ( !$state );
+
 
 my $ln = 0;
 while( my $str = <> ) {
@@ -43,23 +61,38 @@ while( my $str = <> ) {
 
 # second pass
 my $succ = 0;
-printf("total yields: %d\n", $g_ty);
+printf("total yields: %d\n", $g_ty) unless defined($opt_p);
 foreach my $i ( sort { $a cmp $b } keys %g_ins ) {
   my $ar = $g_ins{ $i };
   next unless $ar->[3];
   if ( $ar->[3] == $ar->[4] ) {
     $succ += $ar->[3];
-    printf("always %s\n", $i);
+    if ( defined $opt_p ) {
+      printf("'%s' => 0,\n", $i);
+    } else {
+      printf("always %s\n", $i);
+    }
     next;
   }
   if ( $ar->[1] < $ar->[2] ) {
-    printf("%s: %d - %d (%d yelds %d items)\n", $i, $ar->[1], $ar->[2], $ar->[3], $ar->[4]);
+    if ( defined $opt_p ) {
+      printf("'%s' => %d,\n", $i, $ar->[2]);
+    } else {
+      printf("%s: %d - %d (%d yelds %d items)\n", $i, $ar->[1], $ar->[2], $ar->[3], $ar->[4]);
+    }
     $succ += $ar->[3];
   } elsif ( $ar->[1] == $ar->[2] ) {
-    printf("= %s: %d - %d (%d yelds %d items)\n", $i, $ar->[1], $ar->[2], $ar->[3], $ar->[4]);
+    if ( defined $opt_p ) {
+      printf("'%s' => %d,\n", $i, $ar->[2]);
+    } else {
+      printf("= %s: %d - %d (%d yelds %d items)\n", $i, $ar->[1], $ar->[2], $ar->[3], $ar->[4]);
+    }
     $succ += $ar->[3];
   } else {
     printf("bad %s: %d - %d\n", $i, $ar->[1], $ar->[2]);
   }
 }
-printf("succ %d %f\n", $succ, 1.0 * $succ / $g_ty);
+# stat
+unless( defined $opt_p ) {
+  printf("succ %d %f\n", $succ, 1.0 * $succ / $g_ty);
+}
